@@ -24,22 +24,13 @@ class DFCKokoroStateService(BaseService):
     service_description: str = "维护 DFC 私聊心理状态、等待状态和预约思考状态"
     version: str = "1.0.0"
 
-    def _get_config(self) -> DFCKokoroBridgeConfig:
-        """获取插件配置。"""
-        config = self.plugin.config
-        if isinstance(config, DFCKokoroBridgeConfig):
-            return config
-        return DFCKokoroBridgeConfig()
+    def get_config(self) -> DFCKokoroBridgeConfig:
+        """获取插件配置，委托给插件实例。"""
+        return self.plugin.get_config()  # type: ignore[attr-defined]
 
-    def _get_store(self) -> BridgeSessionStore:
+    def get_store(self) -> BridgeSessionStore:
         """获取插件级会话存储。"""
-        store = getattr(self.plugin, "session_store", None)
-        if isinstance(store, BridgeSessionStore):
-            return store
-        config = self._get_config()
-        store = BridgeSessionStore(max_entries=config.mental.max_log_entries)
-        setattr(self.plugin, "session_store", store)
-        return store
+        return self.plugin.session_store  # type: ignore[attr-defined]
 
     async def get_or_create_session(
         self,
@@ -57,8 +48,8 @@ class DFCKokoroStateService(BaseService):
         Returns:
             BridgeSession 实例。
         """
-        store = self._get_store()
-        config = self._get_config()
+        store = self.get_store()
+        config = self.get_config()
         async with store.lock(stream_id):
             session = await store.get_or_create(stream_id)
             changed = False
@@ -77,7 +68,7 @@ class DFCKokoroStateService(BaseService):
 
     async def save_session(self, session: BridgeSession) -> None:
         """保存会话状态。"""
-        await self._get_store().save(session)
+        await self.get_store().save(session)
 
     async def add_entry(
         self,
@@ -97,8 +88,8 @@ class DFCKokoroStateService(BaseService):
         Returns:
             更新后的会话状态。
         """
-        store = self._get_store()
-        config = self._get_config()
+        store = self.get_store()
+        config = self.get_config()
         async with store.lock(stream_id):
             session = await store.get_or_create(stream_id)
             entry = MentalEntry(
@@ -131,8 +122,8 @@ class DFCKokoroStateService(BaseService):
         Returns:
             执行结果与说明。
         """
-        store = self._get_store()
-        config = self._get_config()
+        store = self.get_store()
+        config = self.get_config()
         async with store.lock(stream_id):
             session = await store.get_or_create(stream_id)
             if raw_seconds > 0 and config.wait.is_limit_reached(session.consecutive_timeout_count):
@@ -203,8 +194,8 @@ class DFCKokoroStateService(BaseService):
         Returns:
             执行结果与说明。
         """
-        store = self._get_store()
-        config = self._get_config()
+        store = self.get_store()
+        config = self.get_config()
         async with store.lock(stream_id):
             session = await store.get_or_create(stream_id)
             if delay_minutes == 0:
@@ -242,7 +233,7 @@ class DFCKokoroStateService(BaseService):
 
     async def render_prompt_state(self, stream_id: str) -> str:
         """渲染指定流的 prompt 注入状态。"""
-        session = await self._get_store().get(stream_id)
+        session = await self.get_store().get(stream_id)
         if session is None:
             return ""
-        return render_session_state(session, self._get_config())
+        return render_session_state(session, self.get_config())

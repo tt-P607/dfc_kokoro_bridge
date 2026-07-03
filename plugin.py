@@ -28,7 +28,7 @@ class DFCKokoroBridgePlugin(BasePlugin):
 
     plugin_name: str = "dfc_kokoro_bridge"
     plugin_description: str = "为 default_chatter 提供 KFC 风格的私聊心理状态、回复等待、预约思考与主动唤醒"
-    plugin_version: str = "1.0.0"
+    plugin_version: str = "1.0.1"
     plugin_author: str = "MoFox Team"
 
     configs: list[type] = [DFCKokoroBridgeConfig]
@@ -44,20 +44,20 @@ class DFCKokoroBridgePlugin(BasePlugin):
             config: 插件配置实例。
         """
         super().__init__(config)  # type: ignore[arg-type]
-        effective_config = self._get_config()
+        effective_config = self.get_config()
         self.session_store = BridgeSessionStore(max_entries=effective_config.mental.max_log_entries)
         self.scheduler = DFCKokoroScheduler(effective_config, self.session_store)
         self._sync_action_descriptions(effective_config)
 
-    def _get_config(self) -> DFCKokoroBridgeConfig:
-        """获取有效配置对象。"""
+    def get_config(self) -> DFCKokoroBridgeConfig:
+        """获取有效配置对象，供本插件所有组件统一调用。"""
         if isinstance(self.config, DFCKokoroBridgeConfig):
             return self.config
         return DFCKokoroBridgeConfig()
 
     def get_components(self) -> list[type]:
         """返回插件包含的组件类。"""
-        config = self._get_config()
+        config = self.get_config()
         if not config.plugin.enabled:
             logger.info("dfc_kokoro_bridge 已在配置中禁用")
             return []
@@ -72,7 +72,7 @@ class DFCKokoroBridgePlugin(BasePlugin):
 
     async def on_plugin_loaded(self) -> None:
         """插件加载后刷新 Action 文案并启动调度检查。"""
-        config = self._get_config()
+        config = self.get_config()
         if not config.plugin.enabled:
             return
         self._sync_action_descriptions(config)

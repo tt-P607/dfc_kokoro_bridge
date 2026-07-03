@@ -27,12 +27,12 @@ class SetReplyWaitAction(BaseAction):
         "本工具只记录心理等待理由和超时状态；如需让 DFC 控制流等待，可在同轮另行调用 pass_and_wait。"
     )
     chatter_allow: list[str] = ["default_chatter"]
+    associated_types: list[str] = ["text"]
     chat_type: ChatType = ChatType.PRIVATE
 
     async def go_activate(self) -> bool:
         """根据配置和聊天类型决定是否暴露 Action。"""
-        chat_type = getattr(self.chat_stream.chat_type, "value", self.chat_stream.chat_type)
-        if str(chat_type) != ChatType.PRIVATE.value:
+        if str(self.chat_stream.chat_type) != ChatType.PRIVATE.value:
             return False
         config = self.plugin.config
         if isinstance(config, DFCKokoroBridgeConfig):

@@ -28,12 +28,9 @@ class DFCKokoroPromptStateInjector(BaseEventHandler):
     intercept_message: bool = False
     init_subscribe: list[str] = ["on_prompt_build"]
 
-    def _get_config(self) -> DFCKokoroBridgeConfig:
-        """获取插件配置。"""
-        config = self.plugin.config
-        if isinstance(config, DFCKokoroBridgeConfig):
-            return config
-        return DFCKokoroBridgeConfig()
+    def get_config(self) -> DFCKokoroBridgeConfig:
+        """获取插件配置，委托给插件实例。"""
+        return self.plugin.get_config()  # type: ignore[attr-defined]
 
     async def execute(
         self,
@@ -50,7 +47,7 @@ class DFCKokoroPromptStateInjector(BaseEventHandler):
             事件决策与原参数对象。
         """
         _ = event_name
-        config = self._get_config()
+        config = self.get_config()
         if not config.plugin.enabled or not config.plugin.enable_prompt_state_injection:
             return EventDecision.SUCCESS, params
 

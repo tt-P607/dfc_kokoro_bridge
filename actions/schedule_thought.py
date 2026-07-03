@@ -28,12 +28,12 @@ class ScheduleThoughtAction(BaseAction):
         "——怎么自然怎么写，重要的是让未来的你看到时能自然接上。取消预约时可留空。"
     )
     chatter_allow: list[str] = ["default_chatter"]
+    associated_types: list[str] = ["text"]
     chat_type: ChatType = ChatType.PRIVATE
 
     async def go_activate(self) -> bool:
         """根据配置和聊天类型决定是否暴露 Action。"""
-        chat_type = getattr(self.chat_stream.chat_type, "value", self.chat_stream.chat_type)
-        if str(chat_type) != ChatType.PRIVATE.value:
+        if str(self.chat_stream.chat_type) != ChatType.PRIVATE.value:
             return False
         config = self.plugin.config
         if isinstance(config, DFCKokoroBridgeConfig):

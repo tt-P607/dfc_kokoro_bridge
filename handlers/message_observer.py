@@ -15,7 +15,7 @@ from src.app.plugin_system.types import EventType, Message
 
 from ..config import DFCKokoroBridgeConfig
 from ..models import MentalEntry
-from ..services.state_service import DFCKokoroStateService
+from ..store import BridgeSessionStore
 
 logger = get_logger("dfc_kokoro_bridge.message")
 
@@ -29,12 +29,13 @@ class DFCKokoroMessageObserver(BaseEventHandler):
     intercept_message: bool = False
     init_subscribe: list[EventType] = [EventType.ON_MESSAGE_RECEIVED, EventType.ON_MESSAGE_SENT]
 
-    def _get_config(self) -> DFCKokoroBridgeConfig:
-        """获取插件配置。"""
-        config = self.plugin.config
-        if isinstance(config, DFCKokoroBridgeConfig):
-            return config
-        return DFCKokoroBridgeConfig()
+    def get_config(self) -> DFCKokoroBridgeConfig:
+        """获取插件配置，委托给插件实例。"""
+        return self.plugin.get_config()  # type: ignore[attr-defined]
+
+    def get_store(self) -> BridgeSessionStore:
+        """获取插件级会话存储。"""
+        return self.plugin.session_store  # type: ignore[attr-defined]
 
     async def execute(
         self,
@@ -42,7 +43,7 @@ class DFCKokoroMessageObserver(BaseEventHandler):
         params: dict[str, Any],
     ) -> tuple[EventDecision, dict[str, Any]]:
         """处理消息收发事件。"""
-        config = self._get_config()
+        config = self.get_config()
         if not config.plugin.enabled:
             return EventDecision.SUCCESS, params
 
@@ -64,9 +65,8 @@ class DFCKokoroMessageObserver(BaseEventHandler):
 
     async def _on_message_received(self, message: Message) -> None:
         """记录用户消息到达。"""
-        service = DFCKokoroStateService(plugin=self.plugin)
-        store = service._get_store()
-        config = self._get_config()
+        store = self.get_store()
+        config = self.get_config()
         stream_id = message.stream_id
         if not stream_id:
             return
@@ -102,9 +102,8 @@ class DFCKokoroMessageObserver(BaseEventHandler):
 
     async def _on_message_sent(self, message: Message) -> None:
         """记录 Bot 消息发送。"""
-        service = DFCKokoroStateService(plugin=self.plugin)
-        store = service._get_store()
-        config = self._get_config()
+        store = self.get_store()
+        config = self.get_config()
         stream_id = message.stream_id
         if not stream_id:
             return
