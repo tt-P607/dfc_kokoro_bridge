@@ -53,8 +53,8 @@ def test_plugin_syncs_action_descriptions_from_config() -> None:
 
     DFCKokoroBridgePlugin(config=config)
 
-    assert SetReplyWaitAction.action_description == "自定义等待工具说明"
-    assert ScheduleThoughtAction.action_description == "自定义预约工具说明\n\n自定义预约指导"
+    assert SetReplyWaitAction.description == "自定义等待工具说明"
+    assert ScheduleThoughtAction.description == "自定义预约工具说明\n\n自定义预约指导"
 
 
 def test_bridge_actions_are_private_only() -> None:

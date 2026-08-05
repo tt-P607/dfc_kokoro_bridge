@@ -28,8 +28,7 @@ class DFCKokoroBridgePlugin(BasePlugin):
 
     plugin_name: str = "dfc_kokoro_bridge"
     plugin_description: str = "为 default_chatter 提供 KFC 风格的私聊心理状态、回复等待、预约思考与主动唤醒"
-    plugin_version: str = "1.0.1"
-    plugin_author: str = "MoFox Team"
+    plugin_version: str = "1.1.0"
 
     configs: list[type] = [DFCKokoroBridgeConfig]
     dependent_components: list[str] = ["default_chatter:chatter:default_chatter"]
@@ -80,12 +79,12 @@ class DFCKokoroBridgePlugin(BasePlugin):
 
     def _sync_action_descriptions(self, config: DFCKokoroBridgeConfig) -> None:
         """把配置中的工具提示词同步到 Action 类描述并清理 schema 缓存。"""
-        SetReplyWaitAction.action_description = config.action_prompt.set_reply_wait_description
+        SetReplyWaitAction.description = config.action_prompt.set_reply_wait_description
         schedule_parts = [config.action_prompt.schedule_thought_description.strip()]
         guidance = config.action_prompt.schedule_guidance.strip()
         if guidance:
             schedule_parts.append(guidance)
-        ScheduleThoughtAction.action_description = "\n\n".join(part for part in schedule_parts if part)
+        ScheduleThoughtAction.description = "\n\n".join(part for part in schedule_parts if part)
         clear_schema_cache("dfc_kokoro_bridge:action:set_reply_wait")
         clear_schema_cache("dfc_kokoro_bridge:action:schedule_thought")
 

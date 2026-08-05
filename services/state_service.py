@@ -20,8 +20,8 @@ from ..store import BridgeSessionStore
 class DFCKokoroStateService(BaseService):
     """DFC Kokoro Bridge 状态服务。"""
 
-    service_name: str = "dfc_kokoro_state"
-    service_description: str = "维护 DFC 私聊心理状态、等待状态和预约思考状态"
+    name: str = "dfc_kokoro_state"
+    description: str = "维护 DFC 私聊心理状态、等待状态和预约思考状态"
     version: str = "1.0.0"
 
     def get_config(self) -> DFCKokoroBridgeConfig:

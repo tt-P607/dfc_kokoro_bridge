@@ -18,8 +18,8 @@ from ..services.state_service import DFCKokoroStateService
 class SetReplyWaitAction(BaseAction):
     """登记发完消息后的回复等待状态。"""
 
-    action_name: str = "set_reply_wait"
-    action_description: str = (
+    name: str = "set_reply_wait"
+    description: str = (
         "登记你发完消息后是否在等对方回复。"
         "期待对方很快回应时填一个短等待，例如你问了问题、聊得正起劲、或想维持当前聊天节奏。"
         "话题告一段落、已经告别、或对方不需要特别回什么时，把 seconds 设为 0。"

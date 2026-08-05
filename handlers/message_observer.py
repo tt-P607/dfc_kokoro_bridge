@@ -23,8 +23,8 @@ logger = get_logger("dfc_kokoro_bridge.message")
 class DFCKokoroMessageObserver(BaseEventHandler):
     """观察私聊消息收发并更新 BridgeSession。"""
 
-    handler_name: str = "dfc_kokoro_message_observer"
-    handler_description: str = "记录私聊消息收发状态并维护回复等待"
+    name: str = "dfc_kokoro_message_observer"
+    description: str = "记录私聊消息收发状态并维护回复等待"
     weight: int = 5
     intercept_message: bool = False
     init_subscribe: list[EventType] = [EventType.ON_MESSAGE_RECEIVED, EventType.ON_MESSAGE_SENT]

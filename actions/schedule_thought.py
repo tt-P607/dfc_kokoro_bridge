@@ -18,8 +18,8 @@ from ..services.state_service import DFCKokoroStateService
 class ScheduleThoughtAction(BaseAction):
     """预约下一次主动思考或联系。"""
 
-    action_name: str = "schedule_thought"
-    action_description: str = (
+    name: str = "schedule_thought"
+    description: str = (
         "预约一个时间点，届时系统会主动唤醒你去思考是否发起新一轮私聊对话。"
         "新的预约会覆盖旧的预约；传 delay_minutes=0 可取消当前预约。"
         "预约不受勿扰时段限制，即使是深夜或清晨设定的预约也会如期触发。"

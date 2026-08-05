@@ -22,8 +22,8 @@ logger = get_logger("dfc_kokoro_bridge.prompt")
 class DFCKokoroPromptStateInjector(BaseEventHandler):
     """向 DFC user prompt extra 注入私聊运行状态。"""
 
-    handler_name: str = "dfc_kokoro_prompt_state_injector"
-    handler_description: str = "在 default_chatter user prompt 中注入 DFC Kokoro Bridge 运行状态"
+    name: str = "dfc_kokoro_prompt_state_injector"
+    description: str = "在 default_chatter user prompt 中注入 DFC Kokoro Bridge 运行状态"
     weight: int = 12
     intercept_message: bool = False
     init_subscribe: list[str] = ["on_prompt_build"]
